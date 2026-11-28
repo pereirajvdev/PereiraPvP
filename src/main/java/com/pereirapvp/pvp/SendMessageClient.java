@@ -3,32 +3,17 @@ package com.pereirapvp.pvp;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
+/** Prints local-only messages in the player's chat. */
 public final class SendMessageClient {
 
-    private static String lastMessage = null;
+    private SendMessageClient() {}
 
-    private SendMessageClient() {
-        // util class
-    }
-
-    /**
-     * Envia mensagem no chat do cliente.
-     * Se for igual à anterior, não envia.
-     */
     public static void sendMessage(String message) {
-        if (message == null) return;
-
-        // evita spam de mensagem repetida
-        if (message.equals(lastMessage)) {
+        Minecraft mc = Minecraft.getInstance();
+        if (message == null || mc.player == null) {
             return;
         }
-
-        Minecraft mc = Minecraft.getInstance();
-        if (mc == null || mc.player == null) return;
-
-        lastMessage = message;
-
-        // false = adiciona no chat normalmente (não substitui action bar)
+        // false = regular chat line (not the action bar)
         mc.player.displayClientMessage(Component.literal(message), false);
     }
 }

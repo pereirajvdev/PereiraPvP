@@ -1,136 +1,92 @@
 package com.pereirapvp.pvp;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.pereirapvp.pvp.configmenu.ConfigScreenPereira;
 import com.pereirapvp.pvp.freelook.FreeLook;
 import com.pereirapvp.pvp.hitbox.Hitbox;
-import com.pereirapvp.pvp.keystrokes.*;
+import com.pereirapvp.pvp.keystrokes.KeystrokeOverlay;
+import com.pereirapvp.pvp.keystrokes.PositionGui;
 import com.pereirapvp.pvp.keystrokes.config.KeystrokesConfig;
 import com.pereirapvp.pvp.message.QuickMessagesConfig;
 import com.pereirapvp.pvp.message.SendMessage;
 import com.pereirapvp.pvp.sprint.Sprint;
 
-import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.glfw.GLFW;
 
-public class BindManager implements ModInitializer {
-
-    public static BindManager instance;
-    public static KeystrokesConfig config;
+/** Registers the mod's key bindings and runs the per-tick input handling. */
+public final class BindManager {
 
     public static final Logger LOGGER = LogManager.getLogger("pereirapvp");
 
     private static KeyMapping positionKey;
     private static KeyMapping openConfigKey;
 
-    @Override
-    public void onInitialize() {
-        instance = this;
-        config = KeystrokesConfig.loadConfig();
+    private BindManager() {}
 
-        HudRenderCallback.EVENT.register(new KeystrokeOverlay());
-        registerKeybindings();
-        KeystrokesCallback.init();
-
-        ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
-    }
-
-    /* =========================
-       RELOAD PÚBLICO
-       ========================= */
-
-    public static void reload() {
-        // Recarrega configs
-        config = KeystrokesConfig.loadConfig();
-        QuickMessagesConfig.load();
-
-        // Sincroniza SendMessage (IMPORTANTE)
-        SendMessage.syncFromConfig();
-    }
-
-    /* =========================
-       KEYBINDINGS
-       ========================= */
-
-    private void registerKeybindings() {
-        openConfigKey = KeyBindingHelper.registerKeyBinding(
-            new KeyMapping(
+    public static void init() {
+        openConfigKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.pereirapvp.openconfig",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_UNKNOWN,
-                "category.pereirapvp.main"
-            )
-        );
+                "category.pereirapvp.main"));
 
-        positionKey = KeyBindingHelper.registerKeyBinding(
-            new KeyMapping(
+        positionKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.pereirapvp.openposition",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_UNKNOWN,
-                "category.pereirapvp.main"
-            )
-        );
+                "category.pereirapvp.main"));
+
+        ClientTickEvents.END_CLIENT_TICK.register(BindManager::onClientTick);
     }
 
-    /* =========================
-       CLIENT TICK
-       ========================= */
-
-    private void onClientTick(Minecraft client) {
-        if (client.player == null) return;
+    private static void onClientTick(Minecraft client) {
+        if (client.player == null) {
+            return;
+        }
 
         if (positionKey.consumeClick()) {
             client.setScreen(new PositionGui(Component.literal("Positioning"), null));
         }
-
         if (openConfigKey.consumeClick()) {
             client.setScreen(new ConfigScreenPereira());
         }
 
+        KeystrokesConfig config = KeystrokesConfig.get();
         if (config.autoLogEnabled) {
             SendMessage.autoLog(config.autoLogPassword);
         }
 
         long window = client.getWindow().getWindow();
+        // Keys typed into chat or any other screen must not trigger quick messages or FreeLook.
+        boolean inGame = client.screen == null;
 
-        for (Integer key : QuickMessagesConfig.getQuickMessages().keySet()) {
-            boolean down = InputConstants.isKeyDown(window, key);
-            SendMessage.handleKeyPress(key, down);
-        }
-
-        boolean isFreeLookKeyPressed = false;
-
-        if (config.enableFreeLook && config.freeLookKey >= 0) {
-
-            if (config.freeLookKey >= 1000) {
-                int mouseKey = config.freeLookKey - 1000;
-                isFreeLookKeyPressed =
-                    GLFW.glfwGetMouseButton(
-                        client.getWindow().getWindow(),
-                        mouseKey
-                    ) == GLFW.GLFW_PRESS;
-            } else {
-                isFreeLookKeyPressed =
-                    InputConstants.isKeyDown(
-                        client.getWindow().getWindow(),
-                        config.freeLookKey
-                    );
+        if (inGame) {
+            for (int key : QuickMessagesConfig.getQuickMessages().keySet()) {
+                SendMessage.handleKeyPress(key, InputConstants.isKeyDown(window, key));
             }
         }
-
-        // Chama toggleHold com base se a tecla está pressionada ou não
-        FreeLook.instance.toggleHold(isFreeLookKeyPressed);
+        FreeLook.instance.toggleHold(inGame && isFreeLookKeyDown(window, config));
 
         Sprint.handleAutoToggleSprint(client);
-        Hitbox.renderHitboxes(client);
+        Hitbox.tick(client);
+        KeystrokeOverlay.tick(client);
+    }
+
+    private static boolean isFreeLookKeyDown(long window, KeystrokesConfig config) {
+        if (!config.enableFreeLook || config.freeLookKey < 0) {
+            return false;
+        }
+        if (config.freeLookKey >= 1000) {
+            return GLFW.glfwGetMouseButton(window, config.freeLookKey - 1000) == GLFW.GLFW_PRESS;
+        }
+        return InputConstants.isKeyDown(window, config.freeLookKey);
     }
 }

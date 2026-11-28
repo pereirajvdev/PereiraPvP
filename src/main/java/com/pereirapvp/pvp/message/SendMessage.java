@@ -3,72 +3,61 @@ package com.pereirapvp.pvp.message;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 
-public class SendMessage {
+/** Sends quick messages and the AutoLog password. */
+public final class SendMessage {
 
-    /* ===============================
-       ESTADO DE INPUT
-       =============================== */
+    /** Keys that were down on the previous tick, used to fire a message once per press. */
+    private static final Set<Integer> pressedKeys = new HashSet<>();
 
-    // Estado anterior da tecla (pressionada / solta)
-    private static final Map<Integer, Boolean> keyState = new HashMap<>();
+    private static boolean autoLogSent = false;
 
-    /* ===============================
-       RESET / SYNC (CHAMADO NO DONE)
-       =============================== */
-
-    public static void syncFromConfig() {
-        keyState.clear();
-    }
-
-    /* ===============================
-       QUICK MESSAGES
-       =============================== */
+    private SendMessage() {}
 
     public static void handleKeyPress(int key, boolean down) {
-        boolean last = keyState.getOrDefault(key, false);
-
-        // Edge trigger: só dispara quando a tecla ACABA de ser pressionada
-        if (down && !last) {
+        if (!down) {
+            pressedKeys.remove(key);
+        } else if (pressedKeys.add(key)) {
             sendQuickMessage(key);
         }
-
-        keyState.put(key, down);
     }
 
     private static void sendQuickMessage(int key) {
         String message = QuickMessagesConfig.getQuickMessages().get(key);
-        if (message == null || message.isBlank()) return;
-
-        Minecraft mc = Minecraft.getInstance();
-        LocalPlayer player = mc.player;
-
-        if (player != null && player.connection != null) {
-            player.connection.sendChat(message);
+        if (message != null && !message.isBlank()) {
+            send(message);
         }
     }
 
-    /* ===============================
-       AUTO LOG
-       =============================== */
-
-    private static boolean autoLogSent = false;
-
+    /** Sends the AutoLog text once per connection. Does nothing for an empty password. */
     public static void autoLog(String password) {
-        Minecraft mc = Minecraft.getInstance();
-        LocalPlayer player = mc.player;
-
-        if (player == null || player.connection == null) return;
-
-        if (!autoLogSent) {
-            player.connection.sendChat(password);
+        if (autoLogSent || password == null || password.isBlank()) {
+            return;
+        }
+        if (send(password)) {
             autoLogSent = true;
         }
     }
 
-    public static void resetAutoLog() {
+    /** Call when joining or leaving a server so the next connection starts clean. */
+    public static void resetConnectionState() {
         autoLogSent = false;
+        pressedKeys.clear();
+    }
+
+    /** Sends text like the vanilla chat box: a leading slash makes it a command. */
+    private static boolean send(String text) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || player.connection == null) {
+            return false;
+        }
+        if (text.startsWith("/")) {
+            player.connection.sendCommand(text.substring(1));
+        } else {
+            player.connection.sendChat(text);
+        }
+        return true;
     }
 }

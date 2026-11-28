@@ -2,94 +2,47 @@ package com.pereirapvp.pvp.cps;
 
 import com.pereirapvp.pvp.keystrokes.config.KeystrokesConfig;
 
-import com.google.common.collect.Lists;
+/** Click limiting and CPS counting for the left and right mouse buttons. */
+public final class ClickMod {
 
-import java.util.Queue;
-import java.util.concurrent.ThreadLocalRandom;
+    private static final ClickLimiter LEFT = new ClickLimiter();
+    private static final ClickLimiter RIGHT = new ClickLimiter();
 
-public class ClickMod {
+    private ClickMod() {}
 
-    private static final Queue<Long> leftClicks = Lists.newLinkedList();
-    private static final Queue<Long> rightClicks = Lists.newLinkedList();
-
-    private static long nextLeftClickTime = 0L;
-    private static long nextRightClickTime = 0L;
-
-    /* =========================
-       DELAY HUMANO VARIÁVEL
-       ========================= */
-
-    public static boolean canLeftClick() {
-        return System.currentTimeMillis() >= nextLeftClickTime;
+    /** Called when the game is about to start an attack. Returns false if the click must be dropped. */
+    public static boolean allowLeftClick() {
+        return allow(LEFT);
     }
 
-    public static boolean canRightClick() {
-        return System.currentTimeMillis() >= nextRightClickTime;
+    /** Called when the game is about to use an item. Returns false if the click must be dropped. */
+    public static boolean allowRightClick() {
+        return allow(RIGHT);
     }
 
-    public static void registerLeftClick() {
-        long now = System.currentTimeMillis();
-        nextLeftClickTime = now + generateHumanDelay();
-        leftClicks.add(now + 1000L);
-    }
-
-    public static void registerRightClick() {
-        long now = System.currentTimeMillis();
-        nextRightClickTime = now + generateHumanDelay();
-        rightClicks.add(now + 1000L);
-    }
-
-    /* =========================
-       DELAY RANDOMIZADO
-       ========================= */
-   
-    private static long generateHumanDelay() {
-
-        int targetCps = KeystrokesConfig.loadConfig().maxCPS;
-
-        double cps = targetCps;
-        double baseDelay;
-
-        if (cps <= 25) {
-            // curva empírica principal
-            baseDelay = -5.0 * cps + 130.0; // 10→80 | 20→30
-        } else {
-            // after 20: diminishing returns (log)
-            baseDelay = 0.01;
+    private static boolean allow(ClickLimiter limiter) {
+        KeystrokesConfig config = KeystrokesConfig.get();
+        if (!config.limitCPSEnabled) {
+            limiter.registerClick(0);
+            return true;
         }
-
-        // variação percentual (12% é bem humano)
-        double variationPercent = 0.12;
-
-        double minDelay = baseDelay * (1.0 - variationPercent);
-        double maxDelay = baseDelay * (1.0 + variationPercent);
-
-        long delay = (long) ThreadLocalRandom.current()
-                .nextDouble(minDelay, maxDelay);
-
-        // micro jitter humano (latência real)
-        delay += ThreadLocalRandom.current().nextLong(-3, 4);
-
-        return Math.max(1, delay);
+        if (!limiter.canClick()) {
+            return false;
+        }
+        limiter.registerClick(config.maxCPS);
+        return true;
     }
-
-    /* =========================
-       CPS DISPLAY
-       ========================= */
 
     public static int getLeftCps() {
-        return getClicksFromQueue(leftClicks);
+        return LEFT.clicksPerSecond();
     }
 
     public static int getRightCps() {
-        return getClicksFromQueue(rightClicks);
+        return RIGHT.clicksPerSecond();
     }
 
-    private static int getClicksFromQueue(Queue<Long> queue) {
-        long now = System.currentTimeMillis();
-        while (!queue.isEmpty() && queue.peek() < now) {
-            queue.remove();
-        }
-        return queue.size();
+    public static void reset() {
+        LEFT.reset();
+        RIGHT.reset();
     }
 }

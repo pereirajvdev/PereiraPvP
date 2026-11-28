@@ -2,27 +2,21 @@ package com.pereirapvp.pvp.hitbox;
 
 import net.minecraft.client.Minecraft;
 
-public class Hitbox {
+/** Hitbox display toggle, driven by the config screen. */
+public final class Hitbox {
+
     public static boolean showHitbox = false;
-    /**
-	 * Renderiza a Hitbox de uma entidade.
-	 */
-	public static void renderHitboxes(Minecraft client) {
-		if (showHitbox && client.player != null && client.level != null) {
-			// Exemplo: Renderizar hitboxes de entidades próximas
-			// Pega a lista das entidades próximas do jogador
-			client.level.getEntities(client.player, client.player.getBoundingBox().inflate(10)).forEach(entity -> {
-				renderEntityHitbox(true); // Chama a função para desenhar a hitbox da entidade
-			});
-		} else if (!showHitbox) {
-			renderEntityHitbox(false);
-		}
-	}
 
-	public static void renderEntityHitbox(boolean isToRender) {
-		Minecraft client = Minecraft.getInstance();
+    /** The value last pushed to the renderer, so vanilla's F3+B is not overridden every tick. */
+    private static boolean applied = false;
 
-		// Inicia a renderização usando o EntityRenderDispatcher
-		client.getEntityRenderDispatcher().setRenderHitBoxes(isToRender);
-	}
+    private Hitbox() {}
+
+    /** Pushes the toggle to the entity renderer, but only when it changed. */
+    public static void tick(Minecraft client) {
+        if (showHitbox != applied) {
+            client.getEntityRenderDispatcher().setRenderHitBoxes(showHitbox);
+            applied = showHitbox;
+        }
+    }
 }

@@ -44,6 +44,16 @@ processResources {
     }
 }
 
+// Minecraft 1.21.4 requires Java 21; the code uses Java 21 APIs (e.g. Math.clamp).
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
 jar {
     from("LICENSE") {
         rename { "${it}_${project.archivesBaseName}"}

@@ -1,179 +1,92 @@
 package com.pereirapvp.pvp.keystrokes;
 
-import com.pereirapvp.pvp.keystrokes.config.*;
+import com.mojang.blaze3d.platform.Window;
+import com.pereirapvp.pvp.keystrokes.config.KeystrokesConfig;
+import com.pereirapvp.pvp.keystrokes.config.KeystrokesConfigConstants;
 
 import net.minecraft.client.Minecraft;
-import com.mojang.blaze3d.platform.Window;
 
-public class KeystrokesPositionDefault {
+/** Preset layouts for the independent HUD elements (the "Reset Position" buttons in the config screen). */
+public final class KeystrokesPositionDefault {
 
-    /* =====================================================
-     * Reset position mode (EXCLUSIVE)
-     * ===================================================== */
     public enum ResetPositionMode {
         LEFT,
         CENTER
     }
 
-    public static ResetPositionMode resetPositionMode = ResetPositionMode.LEFT;
+    /** The preset currently in effect, or {@code null} when positions were set by hand. */
+    public static ResetPositionMode resetPositionMode = null;
 
-    public static KeystrokesConfigConstants configConstants;
-    /* =====================================================
-     * Button positions and sizes
-     * ===================================================== */
-
-    // === PREDEFINIDOS (LEFT) ===
     private static final int DEFAULT_ATK_X = 10;
     private static final int DEFAULT_ATK_Y = 120;
-
     private static final int DEFAULT_DISTANCE_X = 10;
     private static final int DEFAULT_DISTANCE_Y = 160;
-
     private static final int DEFAULT_REACH_X = 10;
     private static final int DEFAULT_REACH_Y = 200;
 
-    // === POSIÇÕES ATUAIS ===
-    public static int atkButtonX = DEFAULT_ATK_X;
-    public static int atkButtonY = DEFAULT_ATK_Y;
-    public static int atkButtonWidth = KeystrokesConfigConstants.ATKBUTTON_ROW_WIDTH;
-    public static int atkButtonHeight = KeystrokesConfigConstants.ATKBUTTON_ROW_HEIGHT_NORMAL;
+    private KeystrokesPositionDefault() {}
 
-    public static int distanceButtonX = DEFAULT_DISTANCE_X;
-    public static int distanceButtonY = DEFAULT_DISTANCE_Y;
-    public static int distanceButtonWidth = KeystrokesConfigConstants.DISTANCEBUTTON_ROW_WIDTH;
-    public static int distanceButtonHeight = KeystrokesConfigConstants.DISTANCEBUTTON_ROW_HEIGHT_NORMAL;
+    public static void setResetPositionMode(ResetPositionMode mode) {
+        KeystrokesConfig config = KeystrokesConfig.get();
 
-    public static int reachButtonX = DEFAULT_REACH_X;
-    public static int reachButtonY = DEFAULT_REACH_Y;
-    public static int reachButtonWidth = KeystrokesConfigConstants.REACHBUTTON_ROW_WIDTH;
-    public static int reachButtonHeight = KeystrokesConfigConstants.REACHBUTTON_ROW_HEIGHT_NORMAL;
-
-    public static int coordButtonX;
-    public static int coordButtonY;
-    public static int coordButtonWidth = KeystrokesConfigConstants.COORDBUTTON_ROW_WIDTH;
-    public static int coordButtonHeight = KeystrokesConfigConstants.COORDBUTTON_ROW_HEIGHT_NORMAL;
-
-    public static int cardinalButtonX;
-    public static int cardinalButtonY;
-    public static int cardinalButtonWidth = KeystrokesConfigConstants.CARDINALBUTTON_ROW_WIDTH;
-    public static int cardinalButtonHeight = KeystrokesConfigConstants.CARDINALBUTTON_ROW_HEIGHT_NORMAL;
-
-    /* =====================================================
-     * Position logic
-     * ===================================================== */
-
-    /** Top center (cardinal + coord) */
-    private static void updateTopCenter() {
-        Minecraft client = Minecraft.getInstance();
-        if (client == null) return;
-
-        Window window = client.getWindow();
-        int windowWidth = window.getGuiScaledWidth();
-
-        int topMargin = 5;
-        int spacing = 2;
-
-        cardinalButtonX = (windowWidth - cardinalButtonWidth) / 2;
-        cardinalButtonY = topMargin;
-
-        coordButtonX = (windowWidth - coordButtonWidth) / 2;
-        coordButtonY = cardinalButtonY + cardinalButtonHeight + spacing;
+        switch (mode) {
+            case LEFT -> applyLeftDefaults(config);
+            case CENTER -> applyCenterLayout(config);
+        }
+        resetPositionMode = mode;
+        config.save();
     }
 
-    /** LEFT = valores predefinidos */
-    private static void applyLeftDefaults() {
-        atkButtonX = DEFAULT_ATK_X;
-        atkButtonY = DEFAULT_ATK_Y;
-
-        distanceButtonX = DEFAULT_DISTANCE_X;
-        distanceButtonY = DEFAULT_DISTANCE_Y;
-
-        reachButtonX = DEFAULT_REACH_X;
-        reachButtonY = DEFAULT_REACH_Y;
-
-        updateTopCenter();
+    /** Called after the user drags elements around, so the presets can be applied again. */
+    public static void markCustomPosition() {
+        resetPositionMode = null;
     }
 
-    /** CENTER = recalcula atk/distance/reach */
-    private static void applyCenterLayout() {
-        Minecraft client = Minecraft.getInstance();
-        if (client == null) return;
+    private static void applyLeftDefaults(KeystrokesConfig config) {
+        config.atkButtonX = DEFAULT_ATK_X;
+        config.atkButtonY = DEFAULT_ATK_Y;
+        config.distanceButtonX = DEFAULT_DISTANCE_X;
+        config.distanceButtonY = DEFAULT_DISTANCE_Y;
+        config.reachButtonX = DEFAULT_REACH_X;
+        config.reachButtonY = DEFAULT_REACH_Y;
 
-        Window window = client.getWindow();
+        placeTopCenter(config);
+    }
+
+    private static void applyCenterLayout(KeystrokesConfig config) {
+        Window window = Minecraft.getInstance().getWindow();
         int windowWidth = window.getGuiScaledWidth();
         int windowHeight = window.getGuiScaledHeight();
 
+        int atkH = KeystrokesConfigConstants.ATKBUTTON_ROW_HEIGHT_NORMAL;
+        int distanceH = KeystrokesConfigConstants.DISTANCEBUTTON_ROW_HEIGHT_NORMAL;
+        int reachH = KeystrokesConfigConstants.REACHBUTTON_ROW_HEIGHT_NORMAL;
         int spacing = 30;
 
-        int totalHeight =
-                atkButtonHeight +
-                spacing +
-                distanceButtonHeight +
-                spacing +
-                reachButtonHeight;
+        int startY = (windowHeight - (atkH + spacing + distanceH + spacing + reachH)) / 2;
 
-        int startY = (windowHeight - totalHeight) / 2;
+        config.atkButtonX = (windowWidth - KeystrokesConfigConstants.ATKBUTTON_ROW_WIDTH) / 2;
+        config.atkButtonY = startY;
 
-        atkButtonX = (windowWidth - atkButtonWidth) / 2;
-        atkButtonY = startY;
+        config.distanceButtonX = (windowWidth - KeystrokesConfigConstants.DISTANCEBUTTON_ROW_WIDTH) / 2;
+        config.distanceButtonY = config.atkButtonY + atkH + spacing;
 
-        distanceButtonX = (windowWidth - distanceButtonWidth) / 2;
-        distanceButtonY = atkButtonY + atkButtonHeight + spacing;
+        config.reachButtonX = (windowWidth - KeystrokesConfigConstants.REACHBUTTON_ROW_WIDTH) / 2;
+        config.reachButtonY = config.distanceButtonY + distanceH + spacing;
 
-        reachButtonX = (windowWidth - reachButtonWidth) / 2;
-        reachButtonY = distanceButtonY + distanceButtonHeight + spacing;
-
-        updateTopCenter();
+        placeTopCenter(config);
     }
 
-    /* =====================================================
-     * Apply & Save
-     * ===================================================== */
+    /** Cardinal direction and coordinates stacked at the top center of the screen. */
+    private static void placeTopCenter(KeystrokesConfig config) {
+        int windowWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
+        int topMargin = 5;
+        int spacing = 2;
 
-    public static void setResetPositionMode(ResetPositionMode mode) {
-        if (resetPositionMode == mode) return;
+        config.cardinalButtonX = (windowWidth - KeystrokesConfigConstants.CARDINALBUTTON_ROW_WIDTH) / 2;
+        config.cardinalButtonY = topMargin;
 
-        resetPositionMode = mode;
-
-        if (mode == ResetPositionMode.LEFT) {
-            applyLeftDefaults();
-        } else {
-            applyCenterLayout();
-        }
-
-        saveDefault();
-    }
-
-    public static void saveDefault() {
-        KeystrokesConfig config = KeystrokesConfig.loadConfig();
-
-        config.atkButtonX = atkButtonX;
-        config.atkButtonY = atkButtonY;
-
-        config.distanceButtonX = distanceButtonX;
-        config.distanceButtonY = distanceButtonY;
-
-        config.reachButtonX = reachButtonX;
-        config.reachButtonY = reachButtonY;
-
-        config.coordButtonX = coordButtonX;
-        config.coordButtonY = coordButtonY;
-
-        config.cardinalButtonX = cardinalButtonX;
-        config.cardinalButtonY = cardinalButtonY;
-
-        config.saveConfig();
-    }
-
-    /* =====================================================
-     * Shortcuts
-     * ===================================================== */
-
-    public static void resetLEFTPosition() {
-        setResetPositionMode(ResetPositionMode.LEFT);
-    }
-
-    public static void resetCenterPosition() {
-        setResetPositionMode(ResetPositionMode.CENTER);
+        config.coordButtonX = (windowWidth - KeystrokesConfigConstants.COORDBUTTON_ROW_WIDTH) / 2;
+        config.coordButtonY = config.cardinalButtonY + KeystrokesConfigConstants.CARDINALBUTTON_ROW_HEIGHT_NORMAL + spacing;
     }
 }

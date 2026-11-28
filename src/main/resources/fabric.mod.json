@@ -4,7 +4,7 @@
   "version": "${version}",
 
   "name": "PereiraPVP",
-  "description": "",
+  "description": "Client-side PvP utilities: keystrokes HUD, FreeLook, CPS limiter, auto sprint and quick messages.",
   "authors": [
     "Pereira"
   ],
@@ -28,8 +28,5 @@
     "fabric": "*",
     "minecraft": "~1.21.4",
     "java": ">=21"
-  },
-  "suggests": {
-    "another-mod": "*"
   }
 }

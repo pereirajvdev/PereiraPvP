@@ -1,10 +1,12 @@
 package com.pereirapvp.pvp.keystrokes.components;
 
 import com.pereirapvp.pvp.keystrokes.config.KeystrokesConfig;
+
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
+/** A horizontal row of key boxes. A {@code null} key leaves an empty slot. */
 public class Row {
 
     private static final int SEPARATOR_SIZE = 1;
@@ -14,22 +16,14 @@ public class Row {
     private final int width;
     private final int height;
 
-    private int y;
-
     public Row(int x, int y, int width, int height, KeyMapping... keyBindings) {
         this.x = x;
-        this.y = y;
         this.width = width;
         this.height = height;
-        this.buttons = createRenderableButtons(keyBindings);
-    }
-
-    public int getY() {
-        return y;
+        this.buttons = createButtons(y, keyBindings);
     }
 
     public void setY(int y) {
-        this.y = y;
         for (RenderableButton button : buttons) {
             if (button != null) {
                 button.y = y;
@@ -41,46 +35,34 @@ public class Row {
         return height;
     }
 
-    /* ===============================
-       INTERNALS
-       =============================== */
-
-    private RenderableButton[] createRenderableButtons(KeyMapping[] keyBindings) {
+    private RenderableButton[] createButtons(int y, KeyMapping[] keyBindings) {
         int count = keyBindings.length;
         RenderableButton[] result = new RenderableButton[count];
 
-        int separators = count - 1;
-        int buttonWidth = (width - separators * SEPARATOR_SIZE) / count;
+        int buttonWidth = (width - (count - 1) * SEPARATOR_SIZE) / count;
 
-        KeystrokesConfig config = KeystrokesConfig.loadConfig();
+        KeystrokesConfig config = KeystrokesConfig.get();
         KeyMapping jumpKey = Minecraft.getInstance().options.keyJump;
 
         for (int i = 0; i < count; i++) {
             KeyMapping keyBinding = keyBindings[i];
-            if (keyBinding == null) continue;
+            if (keyBinding == null) {
+                continue;
+            }
 
-            int buttonX = x + i * (buttonWidth + SEPARATOR_SIZE);
-            boolean forceBackground =
-                    count > 1 || keyBinding.equals(jumpKey);
-
+            boolean forceBackground = count > 1 || keyBinding.equals(jumpKey);
             result[i] = new RenderableButton(
-                    buttonX,
+                    x + i * (buttonWidth + SEPARATOR_SIZE),
                     y,
                     buttonWidth,
                     height,
                     true,
                     keyBinding,
                     forceBackground || config.showIndependentAtkButtonBackground,
-                    config
-            );
+                    config);
         }
-
         return result;
     }
-
-    /* ===============================
-       RENDER
-       =============================== */
 
     public void render(GuiGraphics context) {
         for (RenderableButton button : buttons) {
