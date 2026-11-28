@@ -1,6 +1,6 @@
 package com.pereirapvp.pvp.keystrokes.components;
 
-import com.pereirapvp.pvp.cps.ClickMod;
+import com.pereirapvp.pvp.cps.ClickRateController;
 import com.pereirapvp.pvp.keystrokes.config.KeystrokesConfig;
 import com.pereirapvp.pvp.keystrokes.config.KeystrokesConfigConstants;
 
@@ -13,10 +13,10 @@ import net.minecraft.client.renderer.RenderType;
 public class RenderableButton {
 
     private static final String JUMP_MARKER = "{jumpKey}";
-    private static final RainbowCache RAINBOW = new RainbowCache();
+    private static final RainbowColorCache RAINBOW = new RainbowColorCache();
 
     private final int x;
-    /** Mutable because {@link Row} lays its buttons out after creating them. */
+    /** Mutable because {@link KeystrokeHudRow} lays its buttons out after creating them. */
     public int y;
     private final int width;
     private final int height;
@@ -67,7 +67,7 @@ public class RenderableButton {
         }
 
         if (KeystrokesConfigConstants.ROUNDED_BACKGROUND) {
-            HudRender.roundedRect(context.pose(), fillColor, x, y, width, height, HudRender.CORNER_RADIUS);
+            HudRenderPrimitives.roundedRect(context.pose(), fillColor, x, y, width, height, HudRenderPrimitives.CORNER_RADIUS);
         } else {
             context.fill(RenderType.guiOverlay(), x, y, x + width, y + height, fillColor);
         }
@@ -79,7 +79,7 @@ public class RenderableButton {
 
         float lineX = width / 2F + x - client.font.width(displayText) / 2F;
         float lineY = height / 2F + y - client.font.lineHeight / 2F;
-        HudRender.text(context, displayText, lineX, lineY, textColor, config.keyShadow);
+        HudRenderPrimitives.text(context, displayText, lineX, lineY, textColor, config.keyShadow);
     }
 
     /** The space bar is drawn as a horizontal bar instead of text. */
@@ -94,10 +94,10 @@ public class RenderableButton {
     private String resolveDisplayText() {
         Minecraft client = Minecraft.getInstance();
         if (key.equals(client.options.keyAttack)) {
-            return cpsText(ClickMod.getLeftCps());
+            return cpsText(ClickRateController.getLeftCps());
         }
         if (key.equals(client.options.keyUse)) {
-            return cpsText(ClickMod.getRightCps());
+            return cpsText(ClickRateController.getRightCps());
         }
         if (key.equals(client.options.keyJump)) {
             return JUMP_MARKER;

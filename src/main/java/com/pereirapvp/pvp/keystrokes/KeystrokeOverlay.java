@@ -3,7 +3,7 @@ package com.pereirapvp.pvp.keystrokes;
 import com.pereirapvp.pvp.keystrokes.components.RenderableButton;
 import com.pereirapvp.pvp.keystrokes.components.RenderableButtonNumber;
 import com.pereirapvp.pvp.keystrokes.components.RenderableButtonString;
-import com.pereirapvp.pvp.keystrokes.components.Row;
+import com.pereirapvp.pvp.keystrokes.components.KeystrokeHudRow;
 import com.pereirapvp.pvp.keystrokes.config.KeystrokesConfig;
 import com.pereirapvp.pvp.keystrokes.config.KeystrokesConfigConstants;
 
@@ -56,7 +56,7 @@ public class KeystrokeOverlay implements HudRenderCallback {
         double guiScale = client.getWindow().getGuiScale();
         int x = (int) (config.keystrokesX / guiScale);
         int y = (int) (config.keystrokesY / guiScale);
-        for (Row row : KeystrokeRows.build(client, config, x, y)) {
+        for (KeystrokeHudRow row : KeystrokeRows.build(client, config, x, y)) {
             row.render(context);
         }
 

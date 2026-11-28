@@ -1,6 +1,6 @@
 package com.pereirapvp.pvp.mixins;
 
-import com.pereirapvp.pvp.cps.ClickMod;
+import com.pereirapvp.pvp.cps.ClickRateController;
 import com.pereirapvp.pvp.freelook.FreeLook;
 
 import net.minecraft.client.Minecraft;
@@ -21,14 +21,14 @@ public abstract class MixinMinecraft {
 
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     private void pereirapvp$onAttack(CallbackInfoReturnable<Boolean> cir) {
-        if (!ClickMod.allowLeftClick()) {
+        if (!ClickRateController.allowLeftClick()) {
             cir.setReturnValue(false);
         }
     }
 
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
     private void pereirapvp$onItemUse(CallbackInfo ci) {
-        if (!ClickMod.allowRightClick()) {
+        if (!ClickRateController.allowRightClick()) {
             ci.cancel();
         }
     }

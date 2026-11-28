@@ -11,9 +11,9 @@ import java.nio.file.StandardCopyOption;
  * Safe file helpers shared by the configuration classes.
  * Pure JDK on purpose, so it can be tested without Minecraft on the classpath.
  */
-public final class ConfigIo {
+public final class AtomicConfigFile {
 
-    private ConfigIo() {}
+    private AtomicConfigFile() {}
 
     /**
      * Writes {@code content} to {@code target} through a temporary file in the same directory and then

@@ -1,6 +1,6 @@
 package com.pereirapvp.pvp.configmenu;
 
-import com.pereirapvp.pvp.SendMessageClient;
+import com.pereirapvp.pvp.LocalChatNotifier;
 
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.GraphicsStatus;
@@ -27,7 +27,7 @@ final class OptionPresets {
         options.entityShadows().set(false);
 
         options.save();
-        SendMessageClient.sendMessage("§a[PvP Configs] §7applied successfully!");
+        LocalChatNotifier.sendMessage("§a[PvP Configs] §7applied successfully!");
     }
 
     /** Lowers distances and effects for a higher frame rate. */
@@ -58,6 +58,6 @@ final class OptionPresets {
         options.directionalAudio().set(false);
 
         options.save();
-        SendMessageClient.sendMessage("§a[Visual Configs] §7FPS preset applied!");
+        LocalChatNotifier.sendMessage("§a[Visual Configs] §7FPS preset applied!");
     }
 }

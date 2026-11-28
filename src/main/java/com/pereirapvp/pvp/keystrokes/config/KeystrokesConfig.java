@@ -2,8 +2,8 @@ package com.pereirapvp.pvp.keystrokes.config;
 
 import com.moandjiezana.toml.Toml;
 import com.moandjiezana.toml.TomlWriter;
-import com.pereirapvp.pvp.BindManager;
-import com.pereirapvp.pvp.util.ConfigIo;
+import com.pereirapvp.pvp.ClientFeatureController;
+import com.pereirapvp.pvp.util.AtomicConfigFile;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
@@ -120,7 +120,7 @@ public final class KeystrokesConfig {
                 config = new Toml().read(path.toFile()).to(KeystrokesConfig.class);
             } catch (RuntimeException e) {
                 // toml4j / Gson report syntax and type errors as unchecked exceptions.
-                BindManager.LOGGER.error("[Config] Could not parse {}; running with defaults.", path, e);
+                ClientFeatureController.LOGGER.error("[Config] Could not parse {}; running with defaults.", path, e);
                 keepCopyOfUnreadable(path);
             }
         }
@@ -139,10 +139,10 @@ public final class KeystrokesConfig {
 
     private static void keepCopyOfUnreadable(Path path) {
         try {
-            Path backup = ConfigIo.backupCorrupt(path);
-            BindManager.LOGGER.warn("[Config] The unreadable file was copied to {}", backup);
+            Path backup = AtomicConfigFile.backupCorrupt(path);
+            ClientFeatureController.LOGGER.warn("[Config] The unreadable file was copied to {}", backup);
         } catch (IOException e) {
-            BindManager.LOGGER.error("[Config] Could not back up the unreadable file {}", path, e);
+            ClientFeatureController.LOGGER.error("[Config] Could not back up the unreadable file {}", path, e);
         }
     }
 
@@ -163,9 +163,9 @@ public final class KeystrokesConfig {
             return;
         }
         try {
-            ConfigIo.writeAtomically(path, new TomlWriter().write(toTomlMap()));
+            AtomicConfigFile.writeAtomically(path, new TomlWriter().write(toTomlMap()));
         } catch (IOException e) {
-            BindManager.LOGGER.error("[Config] Could not save {}", path, e);
+            ClientFeatureController.LOGGER.error("[Config] Could not save {}", path, e);
         }
     }
 

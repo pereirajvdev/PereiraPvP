@@ -7,14 +7,14 @@ import java.util.HashSet;
 import java.util.Set;
 
 /** Sends quick messages and the AutoLog password. */
-public final class SendMessage {
+public final class ChatMessageSender {
 
     /** Keys that were down on the previous tick, used to fire a message once per press. */
     private static final Set<Integer> pressedKeys = new HashSet<>();
 
     private static boolean autoLogSent = false;
 
-    private SendMessage() {}
+    private ChatMessageSender() {}
 
     public static void handleKeyPress(int key, boolean down) {
         if (!down) {

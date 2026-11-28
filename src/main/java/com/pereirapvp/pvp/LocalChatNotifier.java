@@ -4,9 +4,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 /** Prints local-only messages in the player's chat. */
-public final class SendMessageClient {
+public final class LocalChatNotifier {
 
-    private SendMessageClient() {}
+    private LocalChatNotifier() {}
 
     public static void sendMessage(String message) {
         Minecraft mc = Minecraft.getInstance();

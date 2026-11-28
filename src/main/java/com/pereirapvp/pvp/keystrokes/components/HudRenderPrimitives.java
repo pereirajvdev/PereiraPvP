@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.CoreShaders;
 import org.joml.Matrix4f;
 
 /** Drawing helpers shared by the HUD components. */
-final class HudRender {
+final class HudRenderPrimitives {
 
     /** Corner radius in GUI pixels. */
     static final float CORNER_RADIUS = 1.0F;
@@ -36,7 +36,7 @@ final class HudRender {
         }
     }
 
-    private HudRender() {}
+    private HudRenderPrimitives() {}
 
     /** Draws {@code text} at the given position, with or without the vanilla drop shadow. */
     static void text(GuiGraphics context, String text, float x, float y, int color, boolean shadow) {

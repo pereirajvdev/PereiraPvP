@@ -12,7 +12,7 @@ import java.util.Map;
  * Animated rainbow text colors. Each HUD component type owns one instance, which keeps its own animation
  * clock; colors are cached per text and recomputed every few frames.
  */
-final class RainbowCache {
+final class RainbowColorCache {
 
     private final Map<String, Integer> colors = new HashMap<>();
     private long clock = 0;

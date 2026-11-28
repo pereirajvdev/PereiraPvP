@@ -16,7 +16,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
  * A draggable HUD element in the position editor: a preview of the real element with a colored tint on top.
  * The height comes from a supplier so a disabled element collapses to nothing and cannot be grabbed.
  */
-public class PositionBox implements Renderable, GuiEventListener, LayoutElement, NarratableEntry {
+public class DraggableHudComponent implements Renderable, GuiEventListener, LayoutElement, NarratableEntry {
 
     /** Draws the preview of the element with its top-left corner at ({@code x}, {@code y}). */
     @FunctionalInterface
@@ -32,7 +32,7 @@ public class PositionBox implements Renderable, GuiEventListener, LayoutElement,
     private final Content content;
     private boolean hovered;
 
-    public PositionBox(int x, int y, int width, int tint, IntSupplier height, Content content) {
+    public DraggableHudComponent(int x, int y, int width, int tint, IntSupplier height, Content content) {
         this.x = x;
         this.y = y;
         this.width = width;

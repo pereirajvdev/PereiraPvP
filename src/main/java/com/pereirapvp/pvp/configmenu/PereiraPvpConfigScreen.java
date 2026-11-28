@@ -2,8 +2,8 @@ package com.pereirapvp.pvp.configmenu;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.pereirapvp.pvp.hitbox.Hitbox;
-import com.pereirapvp.pvp.keystrokes.KeystrokesPositionDefault;
-import com.pereirapvp.pvp.keystrokes.KeystrokesPositionDefault.ResetPositionMode;
+import com.pereirapvp.pvp.keystrokes.KeystrokePositionPresets;
+import com.pereirapvp.pvp.keystrokes.KeystrokePositionPresets.ResetPositionMode;
 import com.pereirapvp.pvp.keystrokes.config.KeystrokesConfig;
 import com.pereirapvp.pvp.keystrokes.config.KeystrokesConfigConstants;
 import com.pereirapvp.pvp.message.QuickMessageEntry;
@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
 
-public class ConfigScreenPereira extends Screen {
+public class PereiraPvpConfigScreen extends Screen {
 
     // =====================================================
     // LAYOUT CONSTANTS
@@ -66,7 +66,7 @@ public class ConfigScreenPereira extends Screen {
     private boolean listeningFreeLookKey = false;
     private Button freeLookKeyButton;
 
-    public ConfigScreenPereira() {
+    public PereiraPvpConfigScreen() {
         super(Component.literal("Configuration Menu"));
     }
 
@@ -253,11 +253,11 @@ public class ConfigScreenPereira extends Screen {
 
     private void addResetRadioButton(int x, int y, int w, String label, ResetPositionMode mode) {
         Button button = Button.builder(Component.literal(label), b -> {
-            KeystrokesPositionDefault.setResetPositionMode(mode);
+            KeystrokePositionPresets.setResetPositionMode(mode);
             rebuild();
         }).bounds(x, y, w, BUTTON_HEIGHT).build();
 
-        button.active = KeystrokesPositionDefault.resetPositionMode != mode;
+        button.active = KeystrokePositionPresets.resetPositionMode != mode;
         addRenderableWidget(button);
     }
 

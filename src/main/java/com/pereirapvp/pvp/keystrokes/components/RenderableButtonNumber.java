@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.RenderType;
 /** A HUD box showing a distance in meters (nearest player or last attack reach). */
 public class RenderableButtonNumber {
 
-    private static final RainbowCache RAINBOW = new RainbowCache();
+    private static final RainbowColorCache RAINBOW = new RainbowColorCache();
 
     private final int x;
     private final int y;
@@ -61,7 +61,7 @@ public class RenderableButtonNumber {
         }
 
         if (KeystrokesConfigConstants.ROUNDED_BACKGROUND) {
-            HudRender.roundedRect(context.pose(), fillColor, x, y, width, height, HudRender.CORNER_RADIUS);
+            HudRenderPrimitives.roundedRect(context.pose(), fillColor, x, y, width, height, HudRenderPrimitives.CORNER_RADIUS);
         } else {
             context.fill(RenderType.guiOverlay(), x, y, x + width, y + height, fillColor);
         }
@@ -69,6 +69,6 @@ public class RenderableButtonNumber {
         Minecraft client = Minecraft.getInstance();
         float lineX = width / 2F + x - client.font.width(displayText) / 2F;
         float lineY = height / 2F + y - client.font.lineHeight / 2F;
-        HudRender.text(context, displayText, lineX, lineY, textColor, config.keyShadow);
+        HudRenderPrimitives.text(context, displayText, lineX, lineY, textColor, config.keyShadow);
     }
 }

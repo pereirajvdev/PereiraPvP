@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
 /** A horizontal row of key boxes. A {@code null} key leaves an empty slot. */
-public class Row {
+public class KeystrokeHudRow {
 
     private static final int SEPARATOR_SIZE = 1;
 
@@ -16,7 +16,7 @@ public class Row {
     private final int width;
     private final int height;
 
-    public Row(int x, int y, int width, int height, KeyMapping... keyBindings) {
+    public KeystrokeHudRow(int x, int y, int width, int height, KeyMapping... keyBindings) {
         this.x = x;
         this.width = width;
         this.height = height;

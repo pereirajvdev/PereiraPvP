@@ -1,14 +1,14 @@
 package com.pereirapvp.pvp;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.pereirapvp.pvp.configmenu.ConfigScreenPereira;
+import com.pereirapvp.pvp.configmenu.PereiraPvpConfigScreen;
 import com.pereirapvp.pvp.freelook.FreeLook;
 import com.pereirapvp.pvp.hitbox.Hitbox;
 import com.pereirapvp.pvp.keystrokes.KeystrokeOverlay;
-import com.pereirapvp.pvp.keystrokes.PositionGui;
+import com.pereirapvp.pvp.keystrokes.HudPositionEditorScreen;
 import com.pereirapvp.pvp.keystrokes.config.KeystrokesConfig;
 import com.pereirapvp.pvp.message.QuickMessagesConfig;
-import com.pereirapvp.pvp.message.SendMessage;
+import com.pereirapvp.pvp.message.ChatMessageSender;
 import com.pereirapvp.pvp.sprint.Sprint;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -22,14 +22,14 @@ import org.apache.logging.log4j.Logger;
 import org.lwjgl.glfw.GLFW;
 
 /** Registers the mod's key bindings and runs the per-tick input handling. */
-public final class BindManager {
+public final class ClientFeatureController {
 
     public static final Logger LOGGER = LogManager.getLogger("pereirapvp");
 
     private static KeyMapping positionKey;
     private static KeyMapping openConfigKey;
 
-    private BindManager() {}
+    private ClientFeatureController() {}
 
     public static void init() {
         openConfigKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
@@ -44,7 +44,7 @@ public final class BindManager {
                 GLFW.GLFW_KEY_UNKNOWN,
                 "category.pereirapvp.main"));
 
-        ClientTickEvents.END_CLIENT_TICK.register(BindManager::onClientTick);
+        ClientTickEvents.END_CLIENT_TICK.register(ClientFeatureController::onClientTick);
     }
 
     private static void onClientTick(Minecraft client) {
@@ -53,15 +53,15 @@ public final class BindManager {
         }
 
         if (positionKey.consumeClick()) {
-            client.setScreen(new PositionGui(Component.literal("Positioning"), null));
+            client.setScreen(new HudPositionEditorScreen(Component.literal("Positioning"), null));
         }
         if (openConfigKey.consumeClick()) {
-            client.setScreen(new ConfigScreenPereira());
+            client.setScreen(new PereiraPvpConfigScreen());
         }
 
         KeystrokesConfig config = KeystrokesConfig.get();
         if (config.autoLogEnabled) {
-            SendMessage.autoLog(config.autoLogPassword);
+            ChatMessageSender.autoLog(config.autoLogPassword);
         }
 
         long window = client.getWindow().getWindow();
@@ -70,7 +70,7 @@ public final class BindManager {
 
         if (inGame) {
             for (int key : QuickMessagesConfig.getQuickMessages().keySet()) {
-                SendMessage.handleKeyPress(key, InputConstants.isKeyDown(window, key));
+                ChatMessageSender.handleKeyPress(key, InputConstants.isKeyDown(window, key));
             }
         }
         FreeLook.instance.toggleHold(inGame && isFreeLookKeyDown(window, config));

@@ -3,12 +3,12 @@ package com.pereirapvp.pvp.cps;
 import com.pereirapvp.pvp.keystrokes.config.KeystrokesConfig;
 
 /** Click limiting and CPS counting for the left and right mouse buttons. */
-public final class ClickMod {
+public final class ClickRateController {
 
     private static final ClickLimiter LEFT = new ClickLimiter();
     private static final ClickLimiter RIGHT = new ClickLimiter();
 
-    private ClickMod() {}
+    private ClickRateController() {}
 
     /** Called when the game is about to start an attack. Returns false if the click must be dropped. */
     public static boolean allowLeftClick() {

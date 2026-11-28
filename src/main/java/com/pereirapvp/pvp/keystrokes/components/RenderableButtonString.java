@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.RenderType;
 /** A HUD box showing plain text (coordinates, cardinal direction, FPS). Its background is never rounded. */
 public class RenderableButtonString {
 
-    private static final RainbowCache RAINBOW = new RainbowCache();
+    private static final RainbowColorCache RAINBOW = new RainbowColorCache();
 
     private final int x;
     private final int y;
@@ -47,6 +47,6 @@ public class RenderableButtonString {
         Minecraft client = Minecraft.getInstance();
         float lineX = width / 2F + x - client.font.width(displayText) / 2F;
         float lineY = height / 2F + y - client.font.lineHeight / 2F;
-        HudRender.text(context, displayText, lineX, lineY, textColor, config.keyShadow);
+        HudRenderPrimitives.text(context, displayText, lineX, lineY, textColor, config.keyShadow);
     }
 }

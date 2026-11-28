@@ -7,7 +7,7 @@ import com.pereirapvp.pvp.keystrokes.config.KeystrokesConfigConstants;
 import net.minecraft.client.Minecraft;
 
 /** Preset layouts for the independent HUD elements (the "Reset Position" buttons in the config screen). */
-public final class KeystrokesPositionDefault {
+public final class KeystrokePositionPresets {
 
     public enum ResetPositionMode {
         LEFT,
@@ -24,7 +24,7 @@ public final class KeystrokesPositionDefault {
     private static final int DEFAULT_REACH_X = 10;
     private static final int DEFAULT_REACH_Y = 200;
 
-    private KeystrokesPositionDefault() {}
+    private KeystrokePositionPresets() {}
 
     public static void setResetPositionMode(ResetPositionMode mode) {
         KeystrokesConfig config = KeystrokesConfig.get();

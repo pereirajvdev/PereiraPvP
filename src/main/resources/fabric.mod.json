@@ -16,7 +16,7 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "com.pereirapvp.pvp.ModMain"
+      "com.pereirapvp.pvp.PereiraPvpClient"
     ]
   },
   "mixins": [

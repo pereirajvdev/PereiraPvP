@@ -1,4 +1,4 @@
-﻿# PereiraPVP
+# PereiraPVP
 
 Mod de cliente para Minecraft 1.21.4 com Fabric, escrito em Java 21. Reúne um HUD de informações e teclas, câmera FreeLook, limitador/contador de CPS, sprint automático e envio de mensagens rápidas configuráveis.
 
@@ -49,9 +49,9 @@ As dependências Minecraft, Fabric e bibliotecas de desenvolvimento são declara
 │   └── gradle-daemon-jvm.properties
 └── src/main/
     ├── java/com/pereirapvp/pvp/
-    │   ├── ModMain.java           # Inicialização client-side e eventos
-    │   ├── BindManager.java       # Keybindings e atualização por tick
-    │   ├── SendMessageClient.java # Mensagens somente locais no chat
+    │   ├── PereiraPvpClient.java           # Inicialização client-side e eventos
+    │   ├── ClientFeatureController.java       # Keybindings e atualização por tick
+    │   ├── LocalChatNotifier.java # Mensagens somente locais no chat
     │   ├── configmenu/            # Menu, páginas e predefinições vanilla
     │   ├── cps/                   # Contagem e limitação de cliques
     │   ├── freelook/              # Estado e movimento da câmera FreeLook
@@ -126,14 +126,14 @@ As opções de predefinição são acionadas pela interface: **Apply PvP Configs
 
 ## Arquitetura e funcionamento interno
 
-1. `ModMain.onInitializeClient()` carrega `KeystrokesConfig` e `QuickMessagesConfig`, registra `BindManager`, o callback de ataques, o renderizador HUD e callbacks de tick/conexão.
-2. `BindManager` registra os dois keybindings de interface e, no fim de cada tick, abre telas quando solicitadas. Também processa Auto Log, mensagens rápidas, FreeLook, sprint, hitboxes e atualização dos dados do HUD.
+1. `PereiraPvpClient.onInitializeClient()` carrega `KeystrokesConfig` e `QuickMessagesConfig`, registra `ClientFeatureController`, o callback de ataques, o renderizador HUD e callbacks de tick/conexão.
+2. `ClientFeatureController` registra os dois keybindings de interface e, no fim de cada tick, abre telas quando solicitadas. Também processa Auto Log, mensagens rápidas, FreeLook, sprint, hitboxes e atualização dos dados do HUD.
 3. `KeystrokeOverlay` implementa `HudRenderCallback` e desenha o bloco principal e os componentes independentes. `KeystrokeRows` monta as linhas; componentes em `keystrokes/components` desenham teclas, números e textos. Dados mais lentos são calculados/armazenados para exibição.
-4. `KeystrokesCallback` registra ataques para atualizar o alcance do último ataque contra outro jogador. `MixinMinecraft` e `MixinGameRenderer` participam do fluxo de FreeLook; `MixinCamera` aplica pose e orientação da câmera, e `MixinMouseHandler` impede que o movimento do mouse gire o jogador enquanto o modo está ativo.
-5. A limitação e a contagem são separadas por botão em `ClickMod`/`ClickLimiter`; os mixins interceptam as ações de ataque e uso para permitir ou descartar cliques.
-6. Ao entrar ou sair de mundo/servidor, `ModMain` limpa o estado de sessão do Auto Log, contadores CPS, valores temporários do HUD e FreeLook.
+4. `PlayerAttackCallbackRegistrar` registra ataques para atualizar o alcance do último ataque contra outro jogador. `MixinMinecraft` e `MixinGameRenderer` participam do fluxo de FreeLook; `MixinCamera` aplica pose e orientação da câmera, e `MixinMouseHandler` impede que o movimento do mouse gire o jogador enquanto o modo está ativo.
+5. A limitação e a contagem são separadas por botão em `ClickRateController`/`ClickLimiter`; os mixins interceptam as ações de ataque e uso para permitir ou descartar cliques.
+6. Ao entrar ou sair de mundo/servidor, `PereiraPvpClient` limpa o estado de sessão do Auto Log, contadores CPS, valores temporários do HUD e FreeLook.
 
-`ConfigIo` grava TOML por arquivo temporário no mesmo diretório e substituição atômica (com fallback quando o sistema de arquivos não suporta movimento atômico). Se a configuração não puder ser analisada, é usada a configuração padrão e a origem inválida é copiada com sufixo `.corrupt` quando possível.
+`AtomicConfigFile` grava TOML por arquivo temporário no mesmo diretório e substituição atômica (com fallback quando o sistema de arquivos não suporta movimento atômico). Se a configuração não puder ser analisada, é usada a configuração padrão e a origem inválida é copiada com sufixo `.corrupt` quando possível.
 
 ## Configurações
 
@@ -184,7 +184,7 @@ O logger do mod tem o nome `pereirapvp`; mensagens de falha de leitura, gravaç�
 
 O projeto usa Gradle Wrapper e Fabric Loom. Os fontes estão em `src/main/java`, recursos em `src/main/resources`. Para desenvolver, use Java 21, execute `runClient` e gere o JAR com `build` conforme os comandos acima. Não há tarefas ou framework de testes definidos no código/configuração analisados; portanto não há comando de teste confirmado neste README.
 
-Para adicionar ou alterar comportamento, identifique primeiro o módulo responsável (`keystrokes`, `cps`, `freelook`, `message`, `sprint` ou `hitbox`), conecte eventos/keybindings em `BindManager` ou inicialização em `ModMain` quando necessário e atualize a interface/configuração se a opção precisar ser persistida. Recursos que interceptam métodos do Minecraft devem também refletir as declarações em `pereirapvp.pvp.mixins.json`.
+Para adicionar ou alterar comportamento, identifique primeiro o módulo responsável (`keystrokes`, `cps`, `freelook`, `message`, `sprint` ou `hitbox`), conecte eventos/keybindings em `ClientFeatureController` ou inicialização em `PereiraPvpClient` quando necessário e atualize a interface/configuração se a opção precisar ser persistida. Recursos que interceptam métodos do Minecraft devem também refletir as declarações em `pereirapvp.pvp.mixins.json`.
 
 ## Licença e autoria
 

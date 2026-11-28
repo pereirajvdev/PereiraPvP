@@ -2,8 +2,8 @@ package com.pereirapvp.pvp.message;
 
 import com.moandjiezana.toml.Toml;
 import com.moandjiezana.toml.TomlWriter;
-import com.pereirapvp.pvp.BindManager;
-import com.pereirapvp.pvp.util.ConfigIo;
+import com.pereirapvp.pvp.ClientFeatureController;
+import com.pereirapvp.pvp.util.AtomicConfigFile;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
@@ -52,12 +52,12 @@ public final class QuickMessagesConfig {
                 }
             }
         } catch (RuntimeException e) {
-            BindManager.LOGGER.error("[QuickMessages] Could not parse {}; no quick messages loaded.", file, e);
+            ClientFeatureController.LOGGER.error("[QuickMessages] Could not parse {}; no quick messages loaded.", file, e);
             messages.clear();
             try {
-                ConfigIo.backupCorrupt(file);
+                AtomicConfigFile.backupCorrupt(file);
             } catch (IOException backupError) {
-                BindManager.LOGGER.error("[QuickMessages] Could not back up {}", file, backupError);
+                ClientFeatureController.LOGGER.error("[QuickMessages] Could not back up {}", file, backupError);
             }
         }
     }
@@ -82,9 +82,9 @@ public final class QuickMessagesConfig {
 
         Path file = file();
         try {
-            ConfigIo.writeAtomically(file, new TomlWriter().write(root));
+            AtomicConfigFile.writeAtomically(file, new TomlWriter().write(root));
         } catch (IOException e) {
-            BindManager.LOGGER.error("[QuickMessages] Could not save {}", file, e);
+            ClientFeatureController.LOGGER.error("[QuickMessages] Could not save {}", file, e);
         }
     }
 

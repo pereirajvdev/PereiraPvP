@@ -3,10 +3,10 @@ package com.pereirapvp.pvp.keystrokes;
 import com.mojang.blaze3d.platform.Window;
 import com.pereirapvp.pvp.keystrokes.components.RenderableButtonNumber;
 import com.pereirapvp.pvp.keystrokes.components.RenderableButtonString;
-import com.pereirapvp.pvp.keystrokes.components.Row;
+import com.pereirapvp.pvp.keystrokes.components.KeystrokeHudRow;
 import com.pereirapvp.pvp.keystrokes.config.KeystrokesConfig;
 import com.pereirapvp.pvp.keystrokes.config.KeystrokesConfigConstants;
-import com.pereirapvp.pvp.keystrokes.positions.PositionBox;
+import com.pereirapvp.pvp.keystrokes.positions.DraggableHudComponent;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 
 /** Screen for dragging the HUD elements to new positions. */
-public class PositionGui extends Screen {
+public class HudPositionEditorScreen extends Screen {
 
     private static final int TINT_KEYSTROKES = 0x373dff47;
     private static final int TINT_ATK = 0x50FFA500;
@@ -28,20 +28,20 @@ public class PositionGui extends Screen {
     private static final int TINT_TEXT = 0x50FFC0CB;
 
     private final Screen parent;
-    private final List<PositionBox> boxes = new ArrayList<>();
+    private final List<DraggableHudComponent> boxes = new ArrayList<>();
 
-    private PositionBox keystrokesBox;
-    private PositionBox atkBox;
-    private PositionBox distanceBox;
-    private PositionBox reachBox;
-    private PositionBox coordBox;
-    private PositionBox cardinalBox;
+    private DraggableHudComponent keystrokesBox;
+    private DraggableHudComponent atkBox;
+    private DraggableHudComponent distanceBox;
+    private DraggableHudComponent reachBox;
+    private DraggableHudComponent coordBox;
+    private DraggableHudComponent cardinalBox;
 
-    private PositionBox dragged;
+    private DraggableHudComponent dragged;
     private int dragOffsetX;
     private int dragOffsetY;
 
-    public PositionGui(Component title, Screen previous) {
+    public HudPositionEditorScreen(Component title, Screen previous) {
         super(title);
         parent = previous;
     }
@@ -65,12 +65,12 @@ public class PositionGui extends Screen {
         Minecraft client = Minecraft.getInstance();
         double guiScale = client.getWindow().getGuiScale();
 
-        keystrokesBox = new PositionBox(
+        keystrokesBox = new DraggableHudComponent(
                 (int) (config.keystrokesX / guiScale), (int) (config.keystrokesY / guiScale),
                 KeystrokesConfigConstants.ROW_WIDTH, TINT_KEYSTROKES,
                 () -> KeystrokeRows.totalHeight(config),
                 (g, x, y) -> {
-                    for (Row row : KeystrokeRows.build(client, config, x, y)) {
+                    for (KeystrokeHudRow row : KeystrokeRows.build(client, config, x, y)) {
                         row.render(g);
                     }
                 });
@@ -78,7 +78,7 @@ public class PositionGui extends Screen {
         atkBox = box(config.atkButtonX, config.atkButtonY,
                 KeystrokesConfigConstants.ATKBUTTON_ROW_WIDTH, KeystrokesConfigConstants.ATKBUTTON_ROW_HEIGHT_NORMAL,
                 TINT_ATK, () -> config.showIndependentAtk,
-                (g, x, y) -> new Row(x, y, KeystrokesConfigConstants.ATKBUTTON_ROW_WIDTH,
+                (g, x, y) -> new KeystrokeHudRow(x, y, KeystrokesConfigConstants.ATKBUTTON_ROW_WIDTH,
                         KeystrokesConfigConstants.ATKBUTTON_ROW_HEIGHT_NORMAL, client.options.keyAttack).render(g));
 
         String zeroMeters = RenderableButtonNumber.formatMeters(0);
@@ -115,9 +115,9 @@ public class PositionGui extends Screen {
         boxes.forEach(this::addWidget);
     }
 
-    private static PositionBox box(int x, int y, int width, int height, int tint, BooleanSupplier visible,
-                                   PositionBox.Content content) {
-        return new PositionBox(x, y, width, tint, () -> visible.getAsBoolean() ? height : 0, content);
+    private static DraggableHudComponent box(int x, int y, int width, int height, int tint, BooleanSupplier visible,
+                                   DraggableHudComponent.Content content) {
+        return new DraggableHudComponent(x, y, width, tint, () -> visible.getAsBoolean() ? height : 0, content);
     }
 
     /** Copies the on-screen positions into the config (in memory). */
@@ -143,7 +143,7 @@ public class PositionGui extends Screen {
         KeystrokesConfig config = KeystrokesConfig.get();
         storePositions(config);
         config.save();
-        KeystrokesPositionDefault.markCustomPosition();
+        KeystrokePositionPresets.markCustomPosition();
 
         Minecraft.getInstance().setScreen(parent);
     }
@@ -152,7 +152,7 @@ public class PositionGui extends Screen {
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         super.renderBackground(context, mouseX, mouseY, delta);
 
-        for (PositionBox box : boxes) {
+        for (DraggableHudComponent box : boxes) {
             box.render(context, mouseX, mouseY, delta);
         }
 
@@ -179,7 +179,7 @@ public class PositionGui extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
-            for (PositionBox box : boxes) {
+            for (DraggableHudComponent box : boxes) {
                 if (box.isMouseOver(mouseX, mouseY)) {
                     dragged = box;
                     dragOffsetX = (int) (mouseX - box.getX());
